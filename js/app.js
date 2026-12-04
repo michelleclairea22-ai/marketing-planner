@@ -81,7 +81,7 @@ import {
   weekdaySun0,
 } from "./time.js";
 
-const VIEWS = ["bulan", "minggu", "senarai", "nota", "notis", "tetapan"];
+const VIEWS = ["bulan", "senarai", "nota", "notis", "tetapan"];
 const DESKTOP = window.matchMedia("(min-width: 1100px)");
 
 const state = {
