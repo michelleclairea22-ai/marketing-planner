@@ -906,3 +906,4 @@ body.is-drawing { overflow: hidden; overscroll-behavior: none; }
 .ne-text { flex: 1; min-width: 0; white-space: pre-wrap; overflow-wrap: anywhere; word-break: break-word; }
 .ne-siap { display: flex; align-items: center; gap: 8px; margin: 4px 0 8px; cursor: pointer; }
 .ne-siap input { width: 20px; height: 20px; }
+.notis-tools { margin-left: auto; }

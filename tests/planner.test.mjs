@@ -291,7 +291,7 @@ assert.match(appSrc, /Ingatkan saya\. Email 12 jam sebelum \(tiada masa: 9 pagi 
 assert.doesNotMatch(appSrc, /ntfy|Notifikasi ke telefon/);
 assert.match(appSrc, /searchParams\.get\("item"\)/);
 assert.doesNotMatch(appSrc, /30 minit|Emel /);
-assert.match(sw, /const CACHE = "content-planner-v15"/);
+assert.match(sw, /const CACHE = "content-planner-v16"/);
 assert.match(sw, /recur\.js/);
 assert.doesNotMatch(sw, /const CACHE = "content-planner-v9"/);
 

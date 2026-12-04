@@ -80,7 +80,6 @@ export function renderNotesView() {
   }).join("");
   return `<div class="nota-view" data-testid="nota-list">
     <div class="notis-head">
-      <p class="section-label">Nota</p>
       <div class="notis-tools">
         <button type="button" class="btn-primary" data-note-new>+ Nota baru</button>
       </div>

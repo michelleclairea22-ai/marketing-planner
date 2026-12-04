@@ -301,7 +301,7 @@ function renderList() {
     html += `<section><h2 class="section-label">Terlewat</h2>${prior.map((item) => itemRow(item, { showDate: true })).join("")}</section>`;
   }
   if (!dates.length && !prior.length) {
-    html += `<div class="empty"><p>Tiada item bulan ni.</p><p class="muted">Tukar bulan, atau tekan + Tambah.</p></div>`;
+    html += "";
   }
   for (const iso of dates) {
     const rows = sortForList(inMonth.filter((item) => item.date === iso));
@@ -346,7 +346,6 @@ function renderNotis() {
     : `<div class="empty"><p>Tiada kerja tertunggak.</p><p class="muted">Item Belum yang terlewat, hari ini, bermasa dalam 7 hari, atau diingatkan 2 hari lagi akan muncul di sini.</p></div>`;
   return `<div class="notis" data-testid="notif-list">
     <div class="notis-head">
-      <p class="section-label">Pusat notifikasi</p>
       <div class="notis-tools">
         <span class="muted">${unread} belum dibaca</span>
         <button type="button" class="btn-ghost" data-read-all ${unread ? "" : "disabled"}>Tandakan semua dibaca</button>
