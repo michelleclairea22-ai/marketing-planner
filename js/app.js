@@ -1263,6 +1263,15 @@ function bind() {
       if (dot) dot.style.background = brandColor(event.target.value);
     }
   });
+  const searchEl = document.getElementById("search");
+  const searchClear = document.getElementById("search-clear");
+  searchEl.addEventListener("input", () => { searchClear.hidden = !searchEl.value; });
+  searchClear.addEventListener("click", (event) => {
+    event.preventDefault();
+    searchEl.value = "";
+    searchEl.dispatchEvent(new Event("input", { bubbles: true }));
+    searchEl.focus();
+  });
   document.getElementById("search").addEventListener("input", (event) => {
     state.filters.q = event.target.value;
     refreshViews();
