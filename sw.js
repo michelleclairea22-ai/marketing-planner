@@ -1,4 +1,4 @@
-const CACHE = "content-planner-v10";
+const CACHE = "content-planner-v11";
 
 const ASSETS = [
   "./",
