@@ -30,12 +30,12 @@
           <span>Michelle Claire</span>
         </div>
       </div>
-      <nav class="nav-links" aria-label="Menu">
-        <button type="button" data-nav="bulan"><span class="label"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="4" width="18" height="17" rx="2"/><path d="M3 9h18M8 2v4M16 2v4"/></svg>Bulan</span></button>
-        <button type="button" data-nav="senarai"><span class="label"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M8 6h13M8 12h13M8 18h13M3 6h.01M3 12h.01M3 18h.01"/></svg>Senarai</span></button>
-        <button type="button" data-nav="nota" data-testid="nav-nota"><span class="label"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 3h9l5 5v13a1 1 0 0 1-1 1H6a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1z"/><path d="M14 3v6h6M8 13h8M8 17h6"/></svg>Nota</span></button>
-        <button type="button" data-nav="notis"><span class="label"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 8a6 6 0 1 1 12 0c0 7 3 7 3 9H3c0-2 3-2 3-9"/><path d="M10 20a2 2 0 0 0 4 0"/></svg>Notis</span><span id="nav-badge" class="badge" hidden>0</span></button>
-        <button type="button" data-nav="tetapan"><span class="label"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M4.9 4.9l2.1 2.1M17 17l2.1 2.1M19.1 4.9 17 7M7 17l-2.1 2.1"/></svg>Tetapan</span></button>
+      <nav class="nav-links" aria-label="Menu" data-i18n-aria="nav.menu">
+        <button type="button" data-nav="bulan"><span class="label"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="4" width="18" height="17" rx="2"/><path d="M3 9h18M8 2v4M16 2v4"/></svg><span data-i18n="nav.bulan">Bulan</span></span></button>
+        <button type="button" data-nav="senarai"><span class="label"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M8 6h13M8 12h13M8 18h13M3 6h.01M3 12h.01M3 18h.01"/></svg><span data-i18n="nav.senarai">Senarai</span></span></button>
+        <button type="button" data-nav="nota" data-testid="nav-nota"><span class="label"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 3h9l5 5v13a1 1 0 0 1-1 1H6a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1z"/><path d="M14 3v6h6M8 13h8M8 17h6"/></svg><span data-i18n="nav.nota">Nota</span></span></button>
+        <button type="button" data-nav="notis"><span class="label"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 8a6 6 0 1 1 12 0c0 7 3 7 3 9H3c0-2 3-2 3-9"/><path d="M10 20a2 2 0 0 0 4 0"/></svg><span data-i18n="nav.notis">Notis</span></span><span id="nav-badge" class="badge" hidden>0</span></button>
+        <button type="button" data-nav="tetapan"><span class="label"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M4.9 4.9l2.1 2.1M17 17l2.1 2.1M19.1 4.9 17 7M7 17l-2.1 2.1"/></svg><span data-i18n="nav.tetapan">Tetapan</span></span></button>
       </nav>
       <div class="nav-foot">
         <div class="sync-pill"><span class="sync-dot"></span><span data-sync-label>Demo</span></div>
@@ -54,47 +54,47 @@
           </div>
           <div class="top-tools">
             <div class="sync-pill only-mobile"><span class="sync-dot"></span><span data-sync-label>Demo</span></div>
-            <button type="button" id="btn-bell" class="icon-btn" aria-label="Notifikasi" data-testid="bell">
+            <button type="button" id="btn-bell" class="icon-btn" aria-label="Notifikasi" data-i18n-aria="top.notif" data-testid="bell">
               <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 8a6 6 0 1 1 12 0c0 7 3 7 3 9H3c0-2 3-2 3-9"/><path d="M10 20a2 2 0 0 0 4 0"/></svg>
               <span id="bell-badge" class="badge" hidden>0</span>
             </button>
-            <button type="button" id="btn-settings" class="icon-btn only-mobile" aria-label="Tetapan">
+            <button type="button" id="btn-settings" class="icon-btn only-mobile" aria-label="Tetapan" data-i18n-aria="top.settings">
               <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3"/></svg>
             </button>
           </div>
         </div>
         <div class="controls">
-          <div class="segment" id="segment" role="tablist" aria-label="Paparan">
-            <button type="button" data-nav="bulan">Bulan</button>
-            <button type="button" data-nav="senarai">Senarai</button>
+          <div class="segment" id="segment" role="tablist" aria-label="Paparan" data-i18n-aria="top.view">
+            <button type="button" data-nav="bulan" data-i18n="nav.bulan">Bulan</button>
+            <button type="button" data-nav="senarai" data-i18n="nav.senarai">Senarai</button>
           </div>
           <div class="pager" id="pager">
-            <button type="button" id="btn-prev" aria-label="Sebelum">
+            <button type="button" id="btn-prev" aria-label="Sebelum" data-i18n-aria="top.prev">
               <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M15 6l-6 6 6 6"/></svg>
             </button>
-            <button type="button" id="btn-next" aria-label="Seterusnya">
+            <button type="button" id="btn-next" aria-label="Seterusnya" data-i18n-aria="top.next">
               <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 6l6 6-6 6"/></svg>
             </button>
           </div>
-          <button type="button" id="btn-today" class="btn-ghost">Hari ini</button>
-          <button type="button" id="btn-add" class="btn-primary" data-testid="add-button">+ Tambah</button>
+          <button type="button" id="btn-today" class="btn-ghost" data-i18n="top.today">Hari ini</button>
+          <button type="button" id="btn-add" class="btn-primary" data-testid="add-button" data-i18n="top.add">+ Tambah</button>
         </div>
         <div id="filter-row" class="filter-row">
           <label class="search">
             <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3-3"/></svg>
-            <input id="search" type="search" placeholder="Cari tajuk..." aria-label="Cari tajuk" autocomplete="off">
-            <button type="button" id="search-clear" class="search-clear" aria-label="Kosongkan carian" hidden>&times;</button>
+            <input id="search" type="search" placeholder="Cari tajuk..." data-i18n-placeholder="filter.search" aria-label="Cari tajuk" data-i18n-aria="filter.searchLabel" autocomplete="off">
+            <button type="button" id="search-clear" class="search-clear" aria-label="Kosongkan carian" data-i18n-aria="filter.searchClear" hidden>&times;</button>
           </label>
           <div class="filter-selects">
             <div id="brand-filters" class="fselect"></div>
             <div id="type-filters" class="fselect"></div>
             <div id="status-filters" class="fselect"></div>
-            <button type="button" id="btn-mark-all" class="fselect-btn mark-all-btn" data-testid="mark-all">Baca semua</button>
+            <button type="button" id="btn-mark-all" class="fselect-btn mark-all-btn" data-testid="mark-all" data-i18n="filter.markAll">Baca semua</button>
           </div>
         </div>
         <div id="demo-banner" class="demo-banner" hidden>
-          Mod demo — data di telefon atau laptop ini sahaja.
-          <button type="button" data-nav="tetapan">Sambung Sheet</button>
+          <span data-i18n="demo.banner">Mod demo — data di telefon atau laptop ini sahaja.</span>
+          <button type="button" data-nav="tetapan" data-i18n="demo.connect">Sambung Sheet</button>
         </div>
       </header>
       <div id="view" class="view"></div>
@@ -105,22 +105,22 @@
     </aside>
   </div>
 
-  <nav class="tabbar" id="tabbar" aria-label="Menu bawah">
+  <nav class="tabbar" id="tabbar" aria-label="Menu bawah" data-i18n-aria="nav.tabbar">
     <button type="button" data-nav="bulan">
       <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="4" width="18" height="17" rx="2"/><path d="M3 9h18M8 2v4M16 2v4"/></svg>
-      Bulan
+      <span data-i18n="nav.bulan">Bulan</span>
     </button>
     <button type="button" data-nav="senarai">
       <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M8 6h13M8 12h13M8 18h13M3 6h.01M3 12h.01M3 18h.01"/></svg>
-      Senarai
+      <span data-i18n="nav.senarai">Senarai</span>
     </button>
     <button type="button" data-nav="nota" data-testid="tab-nota">
       <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 3h9l5 5v13a1 1 0 0 1-1 1H6a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1z"/><path d="M14 3v6h6M8 13h8M8 17h6"/></svg>
-      Nota
+      <span data-i18n="nav.nota">Nota</span>
     </button>
     <button type="button" data-nav="notis">
       <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 8a6 6 0 1 1 12 0c0 7 3 7 3 9H3c0-2 3-2 3-9"/><path d="M10 20a2 2 0 0 0 4 0"/></svg>
-      Notis
+      <span data-i18n="nav.notis">Notis</span>
       <span id="tab-badge" class="badge" hidden>0</span>
     </button>
   </nav>

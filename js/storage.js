@@ -6,6 +6,7 @@ const TOMBS = "cp.tombstones.v1";
 const OUTBOX = "cp.outbox.v1";
 const SEEDED = "cp.seeded.v1";
 const SAMPLES_REMOVED = "cp.samplesRemoved.v1";
+const NOTIF = "cp.notif.v1";
 
 function readJSON(key, fallback) {
   try {
@@ -30,6 +31,23 @@ export function saveSettings(settings) {
     webAppUrl: String(settings.webAppUrl || "").trim(),
     accessKey: String(settings.accessKey || ""),
   }));
+}
+
+// In-app notifications on/off (badges). Default on; not cleared with local data.
+export function loadNotifEnabled() {
+  try {
+    return localStorage.getItem(NOTIF) !== "off";
+  } catch {
+    return true;
+  }
+}
+
+export function saveNotifEnabled(on) {
+  try {
+    localStorage.setItem(NOTIF, on ? "on" : "off");
+  } catch {
+    // ignore
+  }
 }
 
 export function isConfigured(settings) {

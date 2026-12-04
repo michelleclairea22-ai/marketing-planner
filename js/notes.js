@@ -1,4 +1,5 @@
 // Nota: pure logic (no DOM). Notes metadata lives in localStorage; image data lives in IndexedDB (imgstore.js).
+import { t } from "./i18n.js";
 import { BRANDS } from "./model.js";
 
 const ID_RE = /^[A-Za-z0-9_-]{1,80}$/;
@@ -63,7 +64,7 @@ export function sortNotes(notes) {
 export function noteTitle(note) {
   if (note.title) return note.title;
   const first = plainBody(note.body).split("\n").map((s) => s.trim()).find(Boolean);
-  return first ? first.slice(0, 60) : "Nota tanpa tajuk";
+  return first ? first.slice(0, 60) : t("nota.untitled");
 }
 
 // Scale (w,h) so the long edge is at most max. Never upscales.

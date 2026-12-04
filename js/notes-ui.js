@@ -14,6 +14,7 @@ import {
   saveNoteTombs,
   saveNotes,
 } from "./storage.js";
+import { t } from "./i18n.js";
 import { formatShortDate, nowIsoKL } from "./time.js";
 
 let ctx = null; // { toast, mapError, settings(), configured(), onChange() }
@@ -67,24 +68,24 @@ export function renderNotesView() {
     const snippet = plain.trim() ? `<p class="row-notes">${esc(plain.slice(0, 160))}</p>` : "";
     const prog = checklistProgress(note.body);
     const progress = prog.done ? `<span class="badge-soft badge-prog">${prog.done}/${prog.total} ✓</span>` : "";
-    const siap = note.done ? `<span class="badge-soft badge-siap">SIAP</span>` : "";
-    const count = note.images.length > 1 ? `<span class="badge-soft">${note.images.length} gambar</span>` : "";
+    const siap = note.done ? `<span class="badge-soft badge-siap">${t("nota.siapBadge")}</span>` : "";
+    const count = note.images.length > 1 ? `<span class="badge-soft">${t("nota.images", { n: note.images.length })}</span>` : "";
     return `<div class="nota-wrap${note.done ? " is-siap" : ""}"><button type="button" class="nota-card" data-note="${esc(note.id)}">
       ${first ? stackHtml(first, "nota-thumb") : `<span class="nota-thumb nota-thumb-empty" aria-hidden="true"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 3h9l5 5v13a1 1 0 0 1-1 1H6a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1z"/><path d="M14 3v6h6M8 13h8M8 17h6"/></svg></span>`}
       <span class="nota-info">
         <span class="row-title">${esc(noteTitle(note))}</span>
         ${snippet}
-        <span class="badges">${siap}${brand}${progress}<span class="badge-soft">Dikemas ${esc(formatShortDate((note.updatedAt || "").slice(0, 10)))}</span>${count}</span>
+        <span class="badges">${siap}${brand}${progress}<span class="badge-soft">${esc(t("nota.updated", { date: formatShortDate((note.updatedAt || "").slice(0, 10)) }))}</span>${count}</span>
       </span>
-    </button><button type="button" class="nota-quick${note.done ? " on" : ""}" data-note-siap="${esc(note.id)}" aria-pressed="${note.done}" aria-label="${note.done ? "Tanda belum siap" : "Tanda siap"}" title="${note.done ? "Tanda belum siap" : "Tanda siap"}">✓</button></div>`;
+    </button><button type="button" class="nota-quick${note.done ? " on" : ""}" data-note-siap="${esc(note.id)}" aria-pressed="${note.done}" aria-label="${note.done ? t("nota.unmark") : t("nota.mark")}" title="${note.done ? t("nota.unmark") : t("nota.mark")}">✓</button></div>`;
   }).join("");
   return `<div class="nota-view" data-testid="nota-list">
     <div class="notis-head">
       <div class="notis-tools">
-        <button type="button" class="btn-primary" data-note-new>+ Nota baru</button>
+        <button type="button" class="btn-primary" data-note-new>${t("nota.newBtn")}</button>
       </div>
     </div>
-    ${notes.length ? `<div class="nota-grid">${cards}</div>` : `<div class="empty"><p>Tiada nota lagi.</p><p class="muted">Tekan + Nota baru. Tambah teks, gambar, atau lukis atas gambar.</p></div>`}
+    ${notes.length ? `<div class="nota-grid">${cards}</div>` : `<div class="empty"><p>${t("nota.emptyTitle")}</p><p class="muted">${t("nota.emptyHelp")}</p></div>`}
   </div>`;
 }
 
@@ -94,8 +95,8 @@ function draftImagesHtml() {
   return ui.draft.images.map((img) => `<div class="ne-img" data-img="${esc(img.id)}">
       ${stackHtml(img)}
       <div class="ne-img-actions">
-        <button type="button" class="btn-ghost" data-img-draw="${esc(img.id)}">Lukis</button>
-        <button type="button" class="btn-ghost" data-img-remove="${esc(img.id)}">Buang</button>
+        <button type="button" class="btn-ghost" data-img-draw="${esc(img.id)}">${t("nota.draw")}</button>
+        <button type="button" class="btn-ghost" data-img-remove="${esc(img.id)}">${t("nota.remove")}</button>
       </div>
     </div>`).join("");
 }
@@ -114,35 +115,35 @@ export function openNoteEditor(id) {
   ui.draftData = new Map();
   ui.confirmDelete = false;
   const modal = document.getElementById("modal");
-  const brandOpts = [`<option value="">Tiada</option>`].concat(BRANDS.map((b) => `<option value="${esc(b.id)}"${b.id === ui.draft.brand ? " selected" : ""}>${esc(b.id)}</option>`)).join("");
-  modal.innerHTML = `<button type="button" class="backdrop" data-close-note aria-label="Tutup"></button>
+  const brandOpts = [`<option value="">${t("nota.noBrand")}</option>`].concat(BRANDS.map((b) => `<option value="${esc(b.id)}"${b.id === ui.draft.brand ? " selected" : ""}>${esc(b.id)}</option>`)).join("");
+  modal.innerHTML = `<button type="button" class="backdrop" data-close-note aria-label="${t("ed.close")}"></button>
     <form class="dialog dialog-wide" id="note-form" data-testid="note-form">
-      <h2>${existing ? "Edit nota" : "Nota baru"}</h2>
+      <h2>${existing ? t("nota.edit") : t("nota.new")}</h2>
       <div class="form-row">
-        <label class="field"><span>Tajuk</span><input id="n-title" maxlength="200" value="${esc(ui.draft.title)}" autocomplete="off" placeholder="Contoh: Senarai semak Brutti Open Day"></label>
-        <label class="field"><span>Brand (pilihan)</span>
+        <label class="field"><span>${t("nota.title")}</span><input id="n-title" maxlength="200" value="${esc(ui.draft.title)}" autocomplete="off" placeholder="${esc(t("nota.titlePh"))}"></label>
+        <label class="field"><span>${t("nota.brand")}</span>
           <span class="brand-pick"><i class="dot" id="n-brand-dot" style="background:${ui.draft.brand ? brandColor(ui.draft.brand) : "transparent"}"></i>
           <select id="n-brand">${brandOpts}</select></span>
         </label>
       </div>
-      <label class="field"><span>Nota</span><textarea id="n-body" maxlength="20000" rows="6">${esc(ui.draft.body)}</textarea></label>
-      <div class="field"><span>Senarai semak <small class="muted">(tekan kotak untuk tanda)</small></span>
+      <label class="field"><span>${t("nota.body")}</span><textarea id="n-body" maxlength="20000" rows="6">${esc(ui.draft.body)}</textarea></label>
+      <div class="field"><span>${t("nota.checklist")} <small class="muted">${t("nota.checklistHint")}</small></span>
         <div id="ne-check" class="ne-check" data-testid="note-checklist"></div>
       </div>
-      <label class="ne-siap"><input type="checkbox" id="n-done"${ui.draft.done ? " checked" : ""}> Nota ini <b>Siap</b></label>
-      <div class="field"><span>Gambar</span>
+      <label class="ne-siap"><input type="checkbox" id="n-done"${ui.draft.done ? " checked" : ""}> ${t("nota.doneLabel")}</label>
+      <div class="field"><span>${t("nota.pictures")}</span>
         <div id="ne-images" class="ne-images"></div>
         <div class="ne-add">
-          <label class="btn-ghost ne-file">+ Gambar<input id="n-file" type="file" accept="image/*" multiple hidden></label>
-          <button type="button" class="btn-ghost" data-img-blank>Lukisan kosong</button>
+          <label class="btn-ghost ne-file">${t("nota.addPicture")}<input id="n-file" type="file" accept="image/*" multiple hidden></label>
+          <button type="button" class="btn-ghost" data-img-blank>${t("nota.blank")}</button>
         </div>
       </div>
       <p class="form-error" id="note-error"></p>
       <div class="dialog-actions">
-        ${existing ? `<button type="button" class="btn-danger" id="btn-note-delete">Padam</button>` : ""}
+        ${existing ? `<button type="button" class="btn-danger" id="btn-note-delete">${t("ed.delete")}</button>` : ""}
         <span class="spacer"></span>
-        <button type="button" class="btn-ghost" data-close-note>Batal</button>
-        <button type="submit" class="btn-primary">Simpan</button>
+        <button type="button" class="btn-ghost" data-close-note>${t("ed.cancel")}</button>
+        <button type="submit" class="btn-primary">${t("ed.save")}</button>
       </div>
     </form>`;
   modal.hidden = false;
@@ -157,7 +158,7 @@ function paintChecklist() {
   const items = groupChecklist(body);
   box.innerHTML = items.length ? items.map((it) => `<button type="button" class="ne-line${it.checked ? " done" : ""}" data-tick-line="${it.index}" aria-pressed="${it.checked}">
       <span class="ne-box" aria-hidden="true">${it.checked ? "✓" : ""}</span><span class="ne-text">${esc(it.text)}</span></button>`).join("")
-    : `<p class="muted">Tulis nota di atas, satu perkara satu baris. Nombor atau bullet kumpul baris seterusnya.</p>`;
+    : `<p class="muted">${t("nota.checkEmpty")}</p>`;
 }
 
 // Tick/Siap changes on an existing note save immediately (like a normal edit), keeping the editor open.
@@ -180,7 +181,7 @@ function toggleNoteDone(id) {
   if (!stored) return;
   const note = normalizeNote({ ...stored, done: !stored.done, updatedAt: nowIsoKL() });
   saveLocal(note);
-  ctx.toast(note.done ? "Nota ditanda Siap" : "Nota belum siap");
+  ctx.toast(note.done ? t("nota.markedDone") : t("nota.notDone"));
   ctx.onChange();
   queue({ op: "upsert", id: note.id });
   flushSoon();
@@ -213,13 +214,13 @@ async function addFiles(files) {
   for (const file of files) {
     if (!/^image\//.test(file.type || "")) continue;
     try {
-      if (err) err.textContent = "Memproses gambar…";
+      if (err) err.textContent = t("nota.processing");
       const out = await prepareImage(file);
       const id = newId();
       ui.draftData.set(`o:${id}`, { dataUrl: out.dataUrl, fileId: "" });
       ui.draft?.images.push({ id, fileId: "", annotFileId: "", w: out.w, h: out.h });
     } catch {
-      ctx.toast("Gambar tak dapat dibuka.");
+      ctx.toast(t("nota.cantOpen"));
     }
   }
   if (err) err.textContent = "";
@@ -231,7 +232,7 @@ async function drawOn(imageId) {
   if (!img) return;
   const original = await getUrl(`o:${img.id}`);
   if (!original) {
-    ctx.toast("Gambar belum dimuat turun. Cuba lagi bila dalam talian.");
+    ctx.toast(t("nota.notDownloaded"));
     return;
   }
   const annot = await getUrl(`a:${img.id}`);
@@ -256,7 +257,7 @@ async function saveDraft() {
   const draft = ui.draft;
   if (!draft) return;
   if (!draft.title && !draft.body.trim() && !draft.images.length) {
-    document.getElementById("note-error").textContent = "Isi tajuk, nota, atau tambah gambar.";
+    document.getElementById("note-error").textContent = t("nota.needContent");
     return;
   }
   const stamp = nowIsoKL();
@@ -278,7 +279,7 @@ async function saveDraft() {
   }
   closeNoteEditor();
   saveLocal(note);
-  ctx.toast("Nota disimpan");
+  ctx.toast(t("nota.saved"));
   ctx.onChange();
   queue({ op: "upsert", id: note.id });
   flushSoon();
@@ -313,7 +314,7 @@ async function deleteDraft() {
   tombs[id] = nowIsoKL();
   saveNoteTombs(tombs);
   for (const img of note?.images || []) await dropImage(img.id);
-  ctx.toast("Nota dipadam");
+  ctx.toast(t("nota.deleted"));
   ctx.onChange();
   queue({ op: "delete", id });
   flushSoon();
@@ -321,15 +322,15 @@ async function deleteDraft() {
 
 // Returns true when the click was handled here.
 export function handleNotesClick(event) {
-  const t = event.target;
-  if (t.closest("[data-note-new]")) { openNoteEditor(null); return true; }
-  const quick = t.closest("[data-note-siap]");
+  const tg = event.target;
+  if (tg.closest("[data-note-new]")) { openNoteEditor(null); return true; }
+  const quick = tg.closest("[data-note-siap]");
   if (quick) { toggleNoteDone(quick.dataset.noteSiap); return true; }
-  const open = t.closest("[data-note]");
+  const open = tg.closest("[data-note]");
   if (open) { openNoteEditor(open.dataset.note); return true; }
   if (!ui.draft) return false;
-  if (t.closest("[data-close-note]")) { closeNoteEditor(); return true; }
-  const tick = t.closest("[data-tick-line]");
+  if (tg.closest("[data-close-note]")) { closeNoteEditor(); return true; }
+  const tick = tg.closest("[data-tick-line]");
   if (tick) {
     const area = document.getElementById("n-body");
     if (area) {
@@ -339,9 +340,9 @@ export function handleNotesClick(event) {
     }
     return true;
   }
-  const draw = t.closest("[data-img-draw]");
+  const draw = tg.closest("[data-img-draw]");
   if (draw) { readForm(); drawOn(draw.dataset.imgDraw); return true; }
-  const rm = t.closest("[data-img-remove]");
+  const rm = tg.closest("[data-img-remove]");
   if (rm) {
     const id = rm.dataset.imgRemove;
     ui.draft.images = ui.draft.images.filter((i) => i.id !== id);
@@ -350,12 +351,12 @@ export function handleNotesClick(event) {
     paintDraftImages();
     return true;
   }
-  if (t.closest("[data-img-blank]")) { readForm(); addBlank(); return true; }
-  const del = t.closest("#btn-note-delete");
+  if (tg.closest("[data-img-blank]")) { readForm(); addBlank(); return true; }
+  const del = tg.closest("#btn-note-delete");
   if (del) {
     if (!ui.confirmDelete) {
       ui.confirmDelete = true;
-      del.textContent = "Pasti padam?";
+      del.textContent = t("ed.confirmDelete");
       return true;
     }
     deleteDraft();

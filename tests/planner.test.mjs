@@ -267,7 +267,7 @@ assert.deepEqual(loadItems(), []);
 assert.deepEqual(purgeSampleData(), []);
 
 const storageSrc = fs.readFileSync(path.join(root, "js/storage.js"), "utf8");
-const appSrc = fs.readFileSync(path.join(root, "js/app.js"), "utf8");
+const appSrc = fs.readFileSync(path.join(root, "js/app.js"), "utf8") + fs.readFileSync(path.join(root, "js/i18n.js"), "utf8");
 const sw = fs.readFileSync(path.join(root, "sw.js"), "utf8");
 assert.doesNotMatch(storageSrc, /makeSeed/);
 assert.doesNotMatch(appSrc, /makeSeed|ensureSeeded/);
@@ -291,7 +291,7 @@ assert.match(appSrc, /Ingatkan saya\. Email 12 jam sebelum \(tiada masa: 9 pagi 
 assert.doesNotMatch(appSrc, /ntfy|Notifikasi ke telefon/);
 assert.match(appSrc, /searchParams\.get\("item"\)/);
 assert.doesNotMatch(appSrc, /30 minit|Emel /);
-assert.match(sw, /const CACHE = "content-planner-v16"/);
+assert.match(sw, /const CACHE = "content-planner-v17"/);
 assert.match(sw, /recur\.js/);
 assert.doesNotMatch(sw, /const CACHE = "content-planner-v9"/);
 

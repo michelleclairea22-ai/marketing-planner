@@ -148,7 +148,7 @@ console.log("notes tests ok");
   assert.deepEqual(sorted.map((x) => x.id), ["b", "a"]);
   const gs = fs.readFileSync(path.join(root, "apps-script/Code.gs"), "utf8");
   assert.match(gs, /"createdAt", "updatedAt", "done"\]/);
-  assert.match(fs.readFileSync(path.join(root, "sw.js"), "utf8"), /content-planner-v16/);
+  assert.match(fs.readFileSync(path.join(root, "sw.js"), "utf8"), /content-planner-v17/);
 }
 
 // Numbered / bulleted lines group continuation lines (links under an item stay with it)

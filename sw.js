@@ -1,4 +1,4 @@
-const CACHE = "content-planner-v16";
+const CACHE = "content-planner-v17";
 
 const ASSETS = [
   "./",
@@ -11,6 +11,7 @@ const ASSETS = [
   "./js/storage.js",
   "./js/api.js",
   "./js/icons.js",
+  "./js/i18n.js",
   "./js/notes.js",
   "./js/notes-ui.js",
   "./js/draw.js",

@@ -1,3 +1,4 @@
+import { t } from "./i18n.js";
 import { addDays } from "./time.js";
 
 export const BRANDS = [
@@ -10,10 +11,10 @@ export const BRANDS = [
 ];
 
 export const TYPES = [
-  { id: "Task", label: "Tugasan" },
-  { id: "Event", label: "Acara" },
-  { id: "Notes", label: "Nota" },
-  { id: "Posting", label: "Posting" },
+  { id: "Task", get label() { return t("type.Task"); } },
+  { id: "Event", get label() { return t("type.Event"); } },
+  { id: "Notes", get label() { return t("type.Notes"); } },
+  { id: "Posting", get label() { return t("type.Posting"); } },
 ];
 
 export function brandColor(id) {

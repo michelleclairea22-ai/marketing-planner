@@ -1,14 +1,15 @@
 // Image preparation and the annotation editor (canvas). DOM only; pure math lives in notes.js.
+import { t } from "./i18n.js";
 import { clampView, clampZoom, fitInto, fitSize, strokeWidth, toImageSpace, zoomAt } from "./notes.js";
 
 const COLORS = [
-  { id: "merah", label: "Merah", value: "#EF4444" },
-  { id: "hijau", label: "Hijau", value: "#22C55E" },
-  { id: "biru", label: "Biru", value: "#3B82F6" },
+  { id: "merah", get label() { return t("draw.red"); }, value: "#EF4444" },
+  { id: "hijau", get label() { return t("draw.green"); }, value: "#22C55E" },
+  { id: "biru", get label() { return t("draw.blue"); }, value: "#3B82F6" },
 ];
 const SIZES = [
-  { id: "halus", label: "Halus", px: 3 },
-  { id: "tebal", label: "Tebal", px: 8 },
+  { id: "halus", get label() { return t("draw.thin"); }, px: 3 },
+  { id: "tebal", get label() { return t("draw.thick"); }, px: 8 },
 ];
 
 function loadImage(src) {
@@ -73,28 +74,28 @@ export function openAnnotator({ original, annot, w, h }) {
     const root = document.createElement("div");
     root.className = "draw";
     root.setAttribute("role", "dialog");
-    root.setAttribute("aria-label", "Lukis atas gambar");
+    root.setAttribute("aria-label", t("draw.title"));
     root.dataset.testid = "draw-editor";
     root.innerHTML = `<div class="draw-bar">
-        <div class="draw-group" role="group" aria-label="Warna">
+        <div class="draw-group" role="group" aria-label="${t("draw.color")}">
           ${COLORS.map((c, i) => `<button type="button" class="draw-color${i === 0 ? " is-active" : ""}" data-color="${c.value}" aria-label="${c.label}" style="--c:${c.value}"></button>`).join("")}
         </div>
-        <div class="draw-group" role="group" aria-label="Saiz">
+        <div class="draw-group" role="group" aria-label="${t("draw.size")}">
           ${SIZES.map((s, i) => `<button type="button" class="draw-btn${i === 0 ? " is-active" : ""}" data-size="${s.px}">${s.label}</button>`).join("")}
         </div>
-        <button type="button" class="draw-btn" data-tool="eraser">Pemadam</button>
-        <button type="button" class="draw-btn" data-act="undo">Undo</button>
-        <button type="button" class="draw-btn" data-act="clear">Kosongkan lukisan</button>
-        <div class="draw-group" role="group" aria-label="Zum">
-          <button type="button" class="draw-btn" data-act="zoom-out" aria-label="Zum keluar">−</button>
+        <button type="button" class="draw-btn" data-tool="eraser">${t("draw.eraser")}</button>
+        <button type="button" class="draw-btn" data-act="undo">${t("draw.undo")}</button>
+        <button type="button" class="draw-btn" data-act="clear">${t("draw.clear")}</button>
+        <div class="draw-group" role="group" aria-label="${t("draw.zoom")}">
+          <button type="button" class="draw-btn" data-act="zoom-out" aria-label="${t("draw.zoomOut")}">−</button>
           <span class="draw-zoom" data-testid="draw-zoom" aria-live="polite">100%</span>
-          <button type="button" class="draw-btn" data-act="zoom-in" aria-label="Zum masuk">+</button>
-          <button type="button" class="draw-btn" data-act="fit">Muat</button>
-          <button type="button" class="draw-btn" data-tool="pan" aria-pressed="false">✋ Gerak</button>
+          <button type="button" class="draw-btn" data-act="zoom-in" aria-label="${t("draw.zoomIn")}">+</button>
+          <button type="button" class="draw-btn" data-act="fit">${t("draw.fit")}</button>
+          <button type="button" class="draw-btn" data-tool="pan" aria-pressed="false">${t("draw.pan")}</button>
         </div>
         <span class="spacer"></span>
-        <button type="button" class="btn-ghost" data-act="cancel">Batal</button>
-        <button type="button" class="btn-primary" data-act="save">Simpan</button>
+        <button type="button" class="btn-ghost" data-act="cancel">${t("draw.cancel")}</button>
+        <button type="button" class="btn-primary" data-act="save">${t("draw.save")}</button>
       </div>
       <div class="draw-stage"><div class="draw-frame">
         <canvas class="draw-base"></canvas><canvas class="draw-annot" data-testid="draw-canvas"></canvas>

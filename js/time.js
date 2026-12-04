@@ -1,17 +1,12 @@
+import { tList } from "./i18n.js";
+
 export const TZ = "Asia/Kuala_Lumpur";
 
-export const MONTHS = [
-  "Januari", "Februari", "Mac", "April", "Mei", "Jun",
-  "Julai", "Ogos", "September", "Oktober", "November", "Disember",
-];
-
-export const MONTHS_SHORT = [
-  "Jan", "Feb", "Mac", "Apr", "Mei", "Jun",
-  "Jul", "Ogo", "Sep", "Okt", "Nov", "Dis",
-];
-
-export const WEEKDAYS = ["Ahad", "Isnin", "Selasa", "Rabu", "Khamis", "Jumaat", "Sabtu"];
-export const WEEKDAYS_MON = ["Isn", "Sel", "Rab", "Kha", "Jum", "Sab", "Ahd"];
+// Month and day names follow the app language (BM default).
+export const months = () => tList("months");
+export const monthsShort = () => tList("monthsShort");
+export const weekdays = () => tList("weekdays");
+export const weekdaysMon = () => tList("weekdaysMon");
 
 export function pad(n) {
   return String(n).padStart(2, "0");
@@ -83,7 +78,7 @@ export function monthMatrix(iso) {
 
 export function formatMonthTitle(iso) {
   const [y, m] = iso.split("-").map(Number);
-  return `${MONTHS[m - 1]} ${y}`;
+  return `${months()[m - 1]} ${y}`;
 }
 
 export function formatWeekTitle(iso) {
@@ -91,24 +86,24 @@ export function formatWeekTitle(iso) {
   const end = addDays(start, 6);
   const [y1, m1, d1] = start.split("-").map(Number);
   const [y2, m2, d2] = end.split("-").map(Number);
-  if (m1 === m2 && y1 === y2) return `${d1}–${d2} ${MONTHS_SHORT[m1 - 1]} ${y1}`;
-  if (y1 === y2) return `${d1} ${MONTHS_SHORT[m1 - 1]} – ${d2} ${MONTHS_SHORT[m2 - 1]} ${y1}`;
-  return `${d1} ${MONTHS_SHORT[m1 - 1]} ${y1} – ${d2} ${MONTHS_SHORT[m2 - 1]} ${y2}`;
+  if (m1 === m2 && y1 === y2) return `${d1}–${d2} ${monthsShort()[m1 - 1]} ${y1}`;
+  if (y1 === y2) return `${d1} ${monthsShort()[m1 - 1]} – ${d2} ${monthsShort()[m2 - 1]} ${y1}`;
+  return `${d1} ${monthsShort()[m1 - 1]} ${y1} – ${d2} ${monthsShort()[m2 - 1]} ${y2}`;
 }
 
 export function formatDayHeading(iso) {
   const [y, m, d] = iso.split("-").map(Number);
-  const wd = WEEKDAYS[weekdaySun0(iso)];
-  return `${wd}, ${d} ${MONTHS_SHORT[m - 1]}`;
+  const wd = weekdays()[weekdaySun0(iso)];
+  return `${wd}, ${d} ${monthsShort()[m - 1]}`;
 }
 
 export function formatListHeading(iso) {
   const [, m, d] = iso.split("-").map(Number);
-  const wd = WEEKDAYS[weekdaySun0(iso)];
-  return `${wd}, ${Number(d)} ${MONTHS[m - 1]}`;
+  const wd = weekdays()[weekdaySun0(iso)];
+  return `${wd}, ${Number(d)} ${months()[m - 1]}`;
 }
 
 export function formatShortDate(iso) {
   const [, m, d] = iso.split("-").map(Number);
-  return `${Number(d)} ${MONTHS_SHORT[m - 1]}`;
+  return `${Number(d)} ${monthsShort()[m - 1]}`;
 }

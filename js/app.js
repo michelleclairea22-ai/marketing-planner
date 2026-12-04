@@ -20,6 +20,7 @@ import {
   repeatLabel,
   seriesTargets,
 } from "./recur.js";
+import { applyI18n, getLang, setLang, t } from "./i18n.js";
 import { typeIcon } from "./icons.js";
 import {
   BRANDS,
@@ -55,18 +56,18 @@ import {
   discardSampleQueue,
   isConfigured,
   loadItems,
+  loadNotifEnabled,
   loadOutbox,
   loadSettings,
   loadTombs,
   purgeSampleData,
   saveItems,
+  saveNotifEnabled,
   saveOutbox,
   saveSettings,
   saveTombs,
 } from "./storage.js";
 import {
-  WEEKDAYS,
-  WEEKDAYS_MON,
   addDays,
   addMonths,
   formatDayHeading,
@@ -79,6 +80,8 @@ import {
   startOfWeek,
   todayISO,
   weekdaySun0,
+  weekdays,
+  weekdaysMon,
 } from "./time.js";
 
 const VIEWS = ["bulan", "senarai", "nota", "notis", "tetapan"];
@@ -99,12 +102,14 @@ const state = {
   editing: null,
   confirmDelete: false,
   pendingForm: null,
+  setPage: "",
+  notifOn: true,
 };
 
-const REPEAT_ICON = `<svg class="rep-ic" width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-label="Berulang"><path d="M17 2l4 4-4 4"/><path d="M3 11v-1a4 4 0 0 1 4-4h14"/><path d="M7 22l-4-4 4-4"/><path d="M21 13v1a4 4 0 0 1-4 4H3"/></svg>`;
+const REPEAT_ICON = `<svg class="rep-ic" width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-label="${t("repeat.mark")}"><path d="M17 2l4 4-4 4"/><path d="M3 11v-1a4 4 0 0 1 4-4h14"/><path d="M7 22l-4-4 4-4"/><path d="M21 13v1a4 4 0 0 1-4 4H3"/></svg>`;
 
 function repeatMark(item) {
-  return item.seriesId ? `<span class="rep" title="${esc(repeatLabel(item.repeat) || "Berulang")}">${REPEAT_ICON}</span>` : "";
+  return item.seriesId ? `<span class="rep" title="${esc(repeatLabel(item.repeat) || t("repeat.mark"))}">${REPEAT_ICON}</span>` : "";
 }
 
 function configured() {
@@ -131,6 +136,7 @@ function go(view) {
 }
 
 function applyView(view) {
+  if (view === "tetapan" && state.view !== "tetapan") state.setPage = "";
   const same = state.view === view && document.getElementById("view").dataset.current === view;
   state.view = view;
   updateChrome();
@@ -141,11 +147,11 @@ function applyView(view) {
 }
 
 function syncLabel() {
-  if (state.mode === "syncing") return "Menyegerak…";
-  if (state.mode === "pending") return "Belum naik";
-  if (state.mode === "error") return "Ralat";
-  if (state.mode === "synced") return state.syncedAt ? `Disegerak ${state.syncedAt.slice(11, 16)}` : "Disegerak";
-  return "Demo";
+  if (state.mode === "syncing") return t("sync.syncing");
+  if (state.mode === "pending") return t("sync.pending");
+  if (state.mode === "error") return t("sync.error");
+  if (state.mode === "synced") return state.syncedAt ? t("sync.syncedAt", { time: state.syncedAt.slice(11, 16) }) : t("sync.synced");
+  return t("sync.demo");
 }
 
 function updateChrome() {
@@ -162,9 +168,9 @@ function updateChrome() {
   let title = "Content Planner";
   if (state.view === "bulan" || state.view === "senarai") title = formatMonthTitle(state.cursor);
   else if (state.view === "minggu") title = formatWeekTitle(state.cursor);
-  else if (state.view === "notis") title = "Notifikasi";
-  else if (state.view === "nota") title = "Nota";
-  else if (state.view === "tetapan") title = "Tetapan";
+  else if (state.view === "notis") title = t("view.notis");
+  else if (state.view === "nota") title = t("view.nota");
+  else if (state.view === "tetapan") title = t("view.tetapan");
   document.getElementById("period-title").textContent = title;
   document.querySelectorAll("[data-nav]").forEach((btn) => {
     btn.classList.toggle("is-active", btn.dataset.nav === state.view);
@@ -180,11 +186,11 @@ function updateChrome() {
 }
 
 function renderBadges() {
-  const count = unreadCount(state.items, state.today);
+  const count = state.notifOn ? unreadCount(state.items, state.today) : 0;
   for (const id of ["bell-badge", "nav-badge", "tab-badge"]) {
     const el = document.getElementById(id);
     if (!el) continue;
-    el.hidden = count <= 0;
+    el.hidden = !state.notifOn || count <= 0;
     el.textContent = count > 99 ? "99+" : String(count);
   }
 }
@@ -217,7 +223,7 @@ function itemRow(item, opts = {}) {
         <span class="badge-soft">${typeIcon(item.type)} ${esc(typeLabel(item.type))}</span>
       </span>
     </button>
-    <button type="button" class="status-btn ${done ? "is-done" : ""}" data-toggle="${esc(item.id)}" aria-pressed="${done}">${done ? "Siap" : "Belum"}</button>
+    <button type="button" class="status-btn ${done ? "is-done" : ""}" data-toggle="${esc(item.id)}" aria-pressed="${done}">${done ? t("status.Siap") : t("status.Belum")}</button>
   </article>`;
 }
 
@@ -226,7 +232,7 @@ function renderMonth() {
   const weeks = days.length / 7;
   const monthPrefix = state.cursor.slice(0, 7);
   const items = visibleItems();
-  const dow = WEEKDAYS_MON.map((name) => `<div class="dow">${name}</div>`).join("");
+  const dow = weekdaysMon().map((name) => `<div class="dow">${name}</div>`).join("");
   const cells = days.map((iso) => {
     const inMonth = iso.slice(0, 7) === monthPrefix;
     const dayItems = sortForDay(items.filter((item) => item.date === iso));
@@ -240,7 +246,7 @@ function renderMonth() {
     ].filter(Boolean).join(" ");
     return `<div class="${cls}" data-date="${iso}" role="gridcell" aria-label="${esc(formatDayHeading(iso))}">
       <div class="cell-top"><span class="date-num">${Number(iso.slice(8, 10))}</span></div>
-      <div class="cell-items">${show.map(chipHtml).join("")}${extra > 0 ? `<button type="button" class="more" data-date="${iso}">+${extra} lagi</button>` : ""}</div>
+      <div class="cell-items">${show.map(chipHtml).join("")}${extra > 0 ? `<button type="button" class="more" data-date="${iso}">${t("cal.more", { n: extra })}</button>` : ""}</div>
     </div>`;
   }).join("");
   return `<div class="month" data-testid="month-grid" style="--weeks:${weeks}">${dow}${cells}</div>`;
@@ -261,12 +267,12 @@ function renderWeek() {
     ].filter(Boolean).join(" ");
     return `<div class="${cls}" data-date="${iso}">
       <div class="week-head">
-        <span class="dow-name">${WEEKDAYS[weekdaySun0(iso)]}</span>
+        <span class="dow-name">${weekdays()[weekdaySun0(iso)]}</span>
         <span class="date-num">${Number(iso.slice(8, 10))}</span>
       </div>
       <div class="cell-items">
         ${show.map(chipHtml).join("")}
-        ${extra > 0 ? `<button type="button" class="more" data-date="${iso}">+${extra} lagi</button>` : ""}
+        ${extra > 0 ? `<button type="button" class="more" data-date="${iso}">${t("cal.more", { n: extra })}</button>` : ""}
       </div>
     </div>`;
   }).join("");
@@ -282,11 +288,11 @@ function shownListItems() {
 
 async function markAllShownDone() {
   const todo = shownListItems().filter((item) => item.status !== "Siap");
-  if (!todo.length) { toast("Semua item dalam senarai sudah Siap."); return; }
-  if (!window.confirm(`Tanda ${todo.length} item dalam senarai ni sebagai Siap?`)) return;
+  if (!todo.length) { toast(t("cal.markAllNone")); return; }
+  if (!window.confirm(t("cal.markAllConfirm", { n: todo.length }))) return;
   const stamp = nowIsoKL();
   await persistMany(todo.map((item) => ({ ...item, status: "Siap", updatedAt: stamp })));
-  toast(`${todo.length} item ditanda Siap.`);
+  toast(t("cal.markAllDone", { n: todo.length }));
 }
 
 function renderList() {
@@ -298,14 +304,14 @@ function renderList() {
   const dates = [...new Set(inMonth.map((item) => item.date))].sort();
   let html = `<div class="list-view" data-testid="list-view">`;
   if (prior.length) {
-    html += `<section><h2 class="section-label">Terlewat</h2>${prior.map((item) => itemRow(item, { showDate: true })).join("")}</section>`;
+    html += `<section><h2 class="section-label">${t("cal.overdue")}</h2>${prior.map((item) => itemRow(item, { showDate: true })).join("")}</section>`;
   }
   if (!dates.length && !prior.length) {
     html += "";
   }
   for (const iso of dates) {
     const rows = sortForList(inMonth.filter((item) => item.date === iso));
-    const mark = iso === state.today ? `<span class="today-pill">Hari ini</span>` : "";
+    const mark = iso === state.today ? `<span class="today-pill">${t("cal.today")}</span>` : "";
     html += `<section><h2 class="list-date">${esc(formatListHeading(iso))} ${mark}</h2>${rows.map((item) => itemRow(item)).join("")}</section>`;
   }
   html += `</div>`;
@@ -314,7 +320,7 @@ function renderList() {
 
 function notifCard(entry) {
   const item = entry.item;
-  const kindLabel = entry.kind === "terlewat" ? "Terlewat" : entry.kind === "hariini" ? "Hari ini" : "Akan datang";
+  const kindLabel = entry.kind === "terlewat" ? t("cal.overdue") : entry.kind === "hariini" ? t("cal.today") : t("cal.upcoming");
   const when = item.time ? `${formatShortDate(item.date)} · ${item.time}` : formatShortDate(item.date);
   return `<article class="note-card ${entry.unread ? "is-unread" : ""}">
     <div class="note-kicker"><i class="dot" style="background:${brandColor(item.brand)}"></i>${kindLabel} · ${esc(item.brand)}</div>
@@ -323,8 +329,8 @@ function notifCard(entry) {
       <p class="note-meta">${typeIcon(item.type)} ${esc(typeLabel(item.type))} · ${esc(when)}</p>
     </button>
     <div class="note-actions">
-      ${entry.unread ? `<button type="button" data-read="${esc(item.id)}">Tandakan dibaca</button>` : `<span class="read-flag">Dibaca</span>`}
-      <button type="button" data-siap="${esc(item.id)}">Tandakan siap</button>
+      ${entry.unread ? `<button type="button" data-read="${esc(item.id)}">${t("notis.read")}</button>` : `<span class="read-flag">${t("notis.isRead")}</span>`}
+      <button type="button" data-siap="${esc(item.id)}">${t("notis.markDone")}</button>
     </div>
   </article>`;
 }
@@ -333,9 +339,9 @@ function renderNotis() {
   const notes = buildNotifications(state.items, state.today);
   const unread = notes.filter((entry) => entry.unread).length;
   const groups = [
-    ["terlewat", "Terlewat"],
-    ["hariini", "Hari ini"],
-    ["nanti", "Akan datang"],
+    ["terlewat", t("cal.overdue")],
+    ["hariini", t("cal.today")],
+    ["nanti", t("cal.upcoming")],
   ];
   const body = notes.length
     ? groups.map(([kind, label]) => {
@@ -343,41 +349,89 @@ function renderNotis() {
       if (!rows.length) return "";
       return `<section class="note-group"><h2 class="section-label">${label}</h2>${rows.map(notifCard).join("")}</section>`;
     }).join("")
-    : `<div class="empty"><p>Tiada kerja tertunggak.</p><p class="muted">Item Belum yang terlewat, hari ini, bermasa dalam 7 hari, atau diingatkan 2 hari lagi akan muncul di sini.</p></div>`;
+    : `<div class="empty"><p>${t("notis.emptyTitle")}</p><p class="muted">${t("notis.emptyHelp")}</p></div>`;
   return `<div class="notis" data-testid="notif-list">
     <div class="notis-head">
       <div class="notis-tools">
-        <span class="muted">${unread} belum dibaca</span>
-        <button type="button" class="btn-ghost" data-read-all ${unread ? "" : "disabled"}>Tandakan semua dibaca</button>
+        <span class="muted">${t("notis.unread", { n: unread })}</span>
+        <button type="button" class="btn-ghost" data-read-all ${unread ? "" : "disabled"}>${t("notis.readAll")}</button>
       </div>
     </div>
     ${body}
   </div>`;
 }
 
+const SET_ICONS = {
+  notif: `<path d="M6 8a6 6 0 1 1 12 0c0 7 3 7 3 9H3c0-2 3-2 3-9"/><path d="M10 20a2 2 0 0 0 4 0"/>`,
+  lang: `<circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c3 3.2 3 14.8 0 18M12 3c-3 3.2-3 14.8 0 18"/>`,
+  ext: `<path d="M10 4h4a2 2 0 0 1 2 2v1h2a2 2 0 0 1 2 2v3h-2a2 2 0 0 0 0 4h2v3a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2v-3h2a2 2 0 0 0 0-4H4V9a2 2 0 0 1 2-2h2V6a2 2 0 0 1 2-2z"/>`,
+};
+
+function setCard(page, title, sub) {
+  return `<button type="button" class="set-card" data-set-page="${page}" data-testid="set-card-${page}">
+      <span class="set-ic"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${SET_ICONS[page]}</svg></span>
+      <span class="set-txt"><strong>${esc(title)}</strong><small>${esc(sub)}</small></span>
+      <svg class="set-chev" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg>
+    </button>`;
+}
+
+function settingsHead(title) {
+  return `<div class="set-sub-head">
+      <button type="button" class="icon-btn set-back" data-set-back aria-label="${esc(t("set.back"))}" data-testid="set-back"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 6l-6 6 6 6"/></svg></button>
+      <h2>${esc(title)}</h2>
+    </div>`;
+}
+
 function renderSettings() {
   const settings = state.settings;
-  return `<div class="settings" data-testid="settings">
-    <h2>Sambungan</h2>
-    <p class="help">Tampal URL Web App dan kunci akses. Sekali sahaja pada telefon, dan sekali lagi pada laptop. Kedua-dua guna Sheet yang sama.</p>
-    <label class="field"><span>URL Web App</span>
+  if (state.setPage === "notif") {
+    return `<div class="settings" data-testid="settings-notif">${settingsHead(t("set.notifTitle"))}
+      <label class="set-toggle"><span>${t("set.notifToggle")}</span>
+        <input type="checkbox" role="switch" id="set-notif" data-testid="set-notif"${state.notifOn ? " checked" : ""}>
+      </label>
+      <p class="help">${t("set.notifHelp")}</p>
+    </div>`;
+  }
+  if (state.setPage === "lang") {
+    const cur = getLang();
+    const opt = (code, label) => `<button type="button" class="set-opt${cur === code ? " is-active" : ""}" data-lang="${code}" aria-pressed="${cur === code}" data-testid="lang-${code}">
+        <span>${esc(label)}</span>${cur === code ? `<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12l5 5 9-10"/></svg>` : ""}
+      </button>`;
+    return `<div class="settings" data-testid="settings-lang">${settingsHead(t("set.langTitle"))}
+      <div class="set-list">${opt("ms", t("set.langMs"))}${opt("en", t("set.langEn"))}</div>
+      <p class="help">${t("set.langHelp")}</p>
+    </div>`;
+  }
+  if (state.setPage === "ext") {
+    return `<div class="settings" data-testid="settings-ext">${settingsHead(t("set.extTitle"))}
+    <p class="help">${t("set.extHelp")}</p>
+    <label class="field"><span>${t("set.url")}</span>
       <input id="set-url" type="url" inputmode="url" autocomplete="off" placeholder="https://script.google.com/macros/s/.../exec" value="${esc(settings.webAppUrl)}">
     </label>
-    <label class="field"><span>Kunci akses</span>
+    <label class="field"><span>${t("set.key")}</span>
       <span class="key-row">
         <input id="set-key" type="password" autocomplete="off" placeholder="ACCESS_KEY" value="${esc(settings.accessKey)}">
-        <button type="button" class="btn-ghost" id="set-show-key">Tunjuk</button>
+        <button type="button" class="btn-ghost" id="set-show-key">${t("set.show")}</button>
       </span>
     </label>
     <div class="settings-actions">
-      <button type="button" class="btn-primary" id="set-save">Uji & simpan</button>
-      <button type="button" class="btn-ghost" id="set-sync">Segerak sekarang</button>
-      <button type="button" class="btn-ghost" id="set-disconnect">Guna mod demo</button>
+      <button type="button" class="btn-primary" id="set-save">${t("set.test")}</button>
+      <button type="button" class="btn-ghost" id="set-sync">${t("set.sync")}</button>
+      <button type="button" class="btn-ghost" id="set-disconnect">${t("set.demo")}</button>
     </div>
     <p class="form-error" id="set-msg">${esc(state.syncError || "")}</p>
-    <h2>Data di peranti ini</h2>
-    <p class="help">Buang item yang disimpan pada telefon atau laptop ini. Dalam mod demo, item tempatan dipadam. Bila Sheet bersambung, hanya cache tempatan dikosongkan — baris dalam Google Sheet tidak dipadam.</p>
-    <button type="button" class="btn-ghost" id="set-clear">Kosongkan data</button>
+    <h2 class="set-data-title">${t("set.dataTitle")}</h2>
+    <p class="help">${t("set.dataHelp")}</p>
+    <button type="button" class="btn-ghost" id="set-clear">${t("set.clear")}</button>
+  </div>`;
+  }
+  return `<div class="settings" data-testid="settings">
+    <h2 class="set-heading">${t("set.title")}</h2>
+    <div class="set-list">
+      ${setCard("notif", t("set.notif"), t("set.notifSub"))}
+      ${setCard("lang", t("set.lang"), t("set.langSub"))}
+      ${setCard("ext", t("set.ext"), t("set.extSub"))}
+    </div>
   </div>`;
 }
 
@@ -401,19 +455,19 @@ function renderView({ force = false } = {}) {
 function dayBlock(iso) {
   const all = state.items.filter((item) => item.date === iso);
   const shown = sortForDay(all.filter((item) => passFilter(item, state.filters)));
-  const label = iso === state.today ? "Senarai hari ini" : "Senarai hari";
+  const label = iso === state.today ? t("cal.dayToday") : t("cal.day");
   const belum = shown.filter((item) => item.status === "Belum").length;
   let body;
-  if (!all.length) body = `<p class="empty-copy">Tiada item. Tekan + Tambah.</p>`;
-  else if (!shown.length) body = `<p class="empty-copy">Tiada item untuk tapisan ini.</p>`;
+  if (!all.length) body = `<p class="empty-copy">${t("cal.emptyDay")}</p>`;
+  else if (!shown.length) body = `<p class="empty-copy">${t("cal.emptyFilter")}</p>`;
   else body = `<div class="day-list">${shown.map((item) => itemRow(item)).join("")}</div>`;
   return `<div class="day-head">
       <div>
         <p class="date-heading">${esc(formatDayHeading(iso))}</p>
         <p class="section-label">${label}</p>
-        <p class="day-meta">${belum} belum</p>
+        <p class="day-meta">${t("cal.left", { n: belum })}</p>
       </div>
-      <button type="button" class="btn-ghost" data-add-date="${iso}">+ Tambah</button>
+      <button type="button" class="btn-ghost" data-add-date="${iso}">${t("top.add")}</button>
     </div>${body}`;
 }
 
@@ -425,9 +479,9 @@ function renderDayPanel() {
 function renderSheet() {
   const iso = state.selectedDate || state.today;
   const sheet = document.getElementById("sheet");
-  sheet.innerHTML = `<button type="button" class="sheet-backdrop" data-close-sheet aria-label="Tutup"></button>
+  sheet.innerHTML = `<button type="button" class="sheet-backdrop" data-close-sheet aria-label="${t("cal.close")}"></button>
     <div class="sheet-card"><div class="grab"></div>${dayBlock(iso)}
-      <button type="button" class="btn-ghost" data-close-sheet>Tutup</button>
+      <button type="button" class="btn-ghost" data-close-sheet>${t("cal.close")}</button>
     </div>`;
 }
 
@@ -494,39 +548,39 @@ function openEditor(id, dateOverride) {
   const rule = parseRepeat(item.repeat) || { freq: "", until: "" };
   state.pendingForm = null;
   const modal = document.getElementById("modal");
-  modal.innerHTML = `<button type="button" class="backdrop" data-close-modal aria-label="Tutup"></button>
+  modal.innerHTML = `<button type="button" class="backdrop" data-close-modal aria-label="${t("ed.close")}"></button>
     <form class="dialog" id="item-form">
-      <h2>${existing ? "Edit item" : "Item baru"}</h2>
-      <label class="field"><span>Tajuk</span><input id="f-title" required maxlength="200" value="${esc(item.title)}" autocomplete="off"></label>
+      <h2>${existing ? t("ed.edit") : t("ed.new")}</h2>
+      <label class="field"><span>${t("ed.title")}</span><input id="f-title" required maxlength="200" value="${esc(item.title)}" autocomplete="off"></label>
       <div class="form-row">
-        <label class="field"><span>Jenis</span><select id="f-type">${optionTags(TYPES, item.type, "label")}</select></label>
-        <label class="field"><span>Jenama</span>
+        <label class="field"><span>${t("ed.type")}</span><select id="f-type">${optionTags(TYPES, item.type, "label")}</select></label>
+        <label class="field"><span>${t("ed.brand")}</span>
           <span class="brand-pick"><i class="dot" id="brand-dot" style="background:${brandColor(item.brand)}"></i>
           <select id="f-brand">${optionTags(BRANDS, item.brand)}</select></span>
         </label>
       </div>
       <div class="form-row">
-        <label class="field"><span>Tarikh</span><input id="f-date" type="date" required value="${esc(item.date)}"></label>
-        <label class="field"><span>Masa (pilihan)</span><input id="f-time" type="time" value="${esc(item.time)}"></label>
+        <label class="field"><span>${t("ed.date")}</span><input id="f-date" type="date" required value="${esc(item.date)}"></label>
+        <label class="field"><span>${t("ed.time")}</span><input id="f-time" type="time" value="${esc(item.time)}"></label>
       </div>
       <div class="form-row">
-        <label class="field"><span>Ulang</span><select id="f-repeat" data-testid="f-repeat">${REPEAT_OPTIONS.map((o) => `<option value="${o.id}"${o.id === rule.freq ? " selected" : ""}>${esc(o.label)}</option>`).join("")}</select></label>
-        <label class="field" id="f-until-wrap"${rule.freq ? "" : " hidden"}><span>Hingga</span><input id="f-until" type="date" value="${esc(rule.until)}"></label>
+        <label class="field"><span>${t("ed.repeat")}</span><select id="f-repeat" data-testid="f-repeat">${REPEAT_OPTIONS.map((o) => `<option value="${o.id}"${o.id === rule.freq ? " selected" : ""}>${esc(o.label)}</option>`).join("")}</select></label>
+        <label class="field" id="f-until-wrap"${rule.freq ? "" : " hidden"}><span>${t("ed.until")}</span><input id="f-until" type="date" value="${esc(rule.until)}"></label>
       </div>
-      <label class="field"><span>Nota</span><textarea id="f-notes" maxlength="4000">${esc(item.notes)}</textarea></label>
-      <label class="field"><span>Status</span>
+      <label class="field"><span>${t("ed.notes")}</span><textarea id="f-notes" maxlength="4000">${esc(item.notes)}</textarea></label>
+      <label class="field"><span>${t("ed.status")}</span>
         <select id="f-status">
-          <option value="Belum"${item.status !== "Siap" ? " selected" : ""}>Belum</option>
-          <option value="Siap"${item.status === "Siap" ? " selected" : ""}>Siap</option>
+          <option value="Belum"${item.status !== "Siap" ? " selected" : ""}>${t("status.Belum")}</option>
+          <option value="Siap"${item.status === "Siap" ? " selected" : ""}>${t("status.Siap")}</option>
         </select>
       </label>
-      <label class="switch"><input id="f-remind" type="checkbox"${item.remind === "on" ? " checked" : ""}><span>Ingatkan saya. Email 12 jam sebelum (tiada masa: 9 pagi sehari sebelum).</span></label>
+      <label class="switch"><input id="f-remind" type="checkbox"${item.remind === "on" ? " checked" : ""}><span>${t("ed.remind")}</span></label>
       <p class="form-error" id="form-error"></p>
       <div class="dialog-actions" id="dialog-actions">
-        ${existing ? `<button type="button" class="btn-danger" id="btn-delete">Padam</button>` : ""}
+        ${existing ? `<button type="button" class="btn-danger" id="btn-delete">${t("ed.delete")}</button>` : ""}
         <span class="spacer"></span>
-        <button type="button" class="btn-ghost" data-close-modal>Batal</button>
-        <button type="submit" class="btn-primary">Simpan</button>
+        <button type="button" class="btn-ghost" data-close-modal>${t("ed.cancel")}</button>
+        <button type="submit" class="btn-primary">${t("ed.save")}</button>
       </div>
     </form>`;
   modal.hidden = false;
@@ -551,18 +605,18 @@ function showScopeChoice(kind) {
   if (!box) return;
   const edit = kind === "edit";
   box.classList.add("is-scope");
-  box.innerHTML = `<p class="scope-q">${edit ? "Item ini sebahagian daripada siri berulang." : "Padam item berulang?"}</p>
-    <button type="button" class="${edit ? "btn-primary" : "btn-danger"}" data-scope="${kind}:one">${edit ? "Ubah item ini sahaja" : "Padam ini sahaja"}</button>
-    <button type="button" class="${edit ? "btn-ghost" : "btn-danger"}" data-scope="${kind}:future">${edit ? "Ubah semua item akan datang dalam siri ini" : "Padam semua akan datang"}</button>
-    <button type="button" class="btn-ghost" data-close-modal>Batal</button>`;
+  box.innerHTML = `<p class="scope-q">${edit ? t("ed.seriesEdit") : t("ed.seriesDelete")}</p>
+    <button type="button" class="${edit ? "btn-primary" : "btn-danger"}" data-scope="${kind}:one">${edit ? t("ed.editOne") : t("ed.deleteOne")}</button>
+    <button type="button" class="${edit ? "btn-ghost" : "btn-danger"}" data-scope="${kind}:future">${edit ? t("ed.editFuture") : t("ed.deleteFuture")}</button>
+    <button type="button" class="btn-ghost" data-close-modal>${t("ed.cancel")}</button>`;
   box.scrollIntoView({ block: "end" });
 }
 
 function readForm() {
   const title = document.getElementById("f-title").value.trim();
   const date = document.getElementById("f-date").value;
-  if (!title) return { error: "Isi tajuk." };
-  if (!/^\d{4}-\d{2}-\d{2}$/.test(date)) return { error: "Pilih tarikh." };
+  if (!title) return { error: t("ed.needTitle") };
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(date)) return { error: t("ed.needDate") };
   const freq = document.getElementById("f-repeat").value;
   const until = document.getElementById("f-until").value;
   if (freq) {
@@ -609,7 +663,7 @@ function applyForm(form, scope) {
   closeModal();
   if (plan.upserts.length === 1 && !plan.deletes.length) persistItem(first);
   else persistMany(plan.upserts, plan.deletes);
-  toast(plan.upserts.length > 1 ? `Disimpan (${plan.upserts.length} item)` : "Disimpan");
+  toast(plan.upserts.length > 1 ? t("toast.savedN", { n: plan.upserts.length }) : t("toast.saved"));
 }
 
 function saveLocalItem(item) {
@@ -643,14 +697,10 @@ function enqueueDelete(id) {
 
 function mapError(err) {
   const code = err?.code || err?.message;
-  if (code === "unauthorized") return "Kunci salah, atau ACCESS_KEY belum diset.";
-  if (code === "network") return "Tak dapat hubung. Semak URL /exec dan internet.";
-  if (code === "bad_response") return "Pelayan tak jawab. Semak deploy Web App (Anyone, /exec).";
-  if (code === "no_sheet") return "Tab Items tiada. Jalankan setup() dalam Apps Script.";
-  if (code === "title_required") return "Isi tajuk.";
-  if (code === "date_required") return "Pilih tarikh.";
-  if (code === "not_found") return "Item tiada dalam Sheet.";
-  return "Ralat segerak. Cuba lagi.";
+  if (code === "title_required") return t("ed.needTitle");
+  if (code === "date_required") return t("ed.needDate");
+  if (["unauthorized", "network", "bad_response", "no_sheet", "not_found"].includes(code)) return t(`err.${code}`);
+  return t("err.generic");
 }
 
 async function markSynced() {
@@ -807,7 +857,7 @@ async function persistDelete(id) {
   dropOutboxFor(id);
   refreshViews();
   closeModal();
-  toast("Dipadam");
+  toast(t("toast.deleted"));
   if (!configured()) return;
   try {
     await apiDelete(state.settings, id);
@@ -921,18 +971,18 @@ async function connectFromForm() {
   const key = document.getElementById("set-key").value.trim();
   const msg = document.getElementById("set-msg");
   if (!url.startsWith("https://")) {
-    msg.textContent = "URL mesti bermula dengan https://";
+    msg.textContent = t("set.needHttps");
     return;
   }
   if (!url.endsWith("/exec")) {
-    msg.textContent = "Guna pautan Web App yang berakhir dengan /exec, bukan /dev.";
+    msg.textContent = t("set.needExec");
     return;
   }
   if (!key) {
-    msg.textContent = "Isi kunci akses.";
+    msg.textContent = t("set.needKey");
     return;
   }
-  msg.textContent = "Menyambung… Google kadang ambil beberapa saat.";
+  msg.textContent = t("set.connecting");
   const settings = { webAppUrl: url, accessKey: key };
   try {
     await apiPing(settings);
@@ -943,8 +993,8 @@ async function connectFromForm() {
     syncNotes({ quiet: true });
     updateChrome();
     refreshViews();
-    msg.textContent = "Sambung. Telefon dan laptop akan segerak.";
-    toast("Sheet bersambung");
+    msg.textContent = t("set.connected");
+    toast(t("set.connectedToast"));
   } catch (err) {
     msg.textContent = mapError(err);
   }
@@ -957,8 +1007,8 @@ function disconnect() {
   state.syncError = "";
   updateChrome();
   const msg = document.getElementById("set-msg");
-  if (msg) msg.textContent = "Mod demo. Data kekal di peranti ini.";
-  toast("Mod demo");
+  if (msg) msg.textContent = t("set.demoMsg");
+  toast(t("set.demoToast"));
 }
 
 function shift(dir) {
@@ -986,7 +1036,8 @@ function goToday() {
 }
 
 let toastTimer = 0;
-function toast(message) {
+function toast(message, opts = {}) {
+  if (opts.notif && !state.notifOn) return;
   const el = document.getElementById("toast");
   el.textContent = message;
   el.hidden = false;
@@ -1007,20 +1058,20 @@ function filterSelectHtml(btnId, menuId, label, options) {
 }
 
 function buildFilters() {
-  const brandOpts = [`<button type="button" class="fselect-opt" role="option" data-brand="Semua">Semua brand</button>`]
+  const brandOpts = [`<button type="button" class="fselect-opt" role="option" data-brand="Semua">${t("filter.allBrands")}</button>`]
     .concat(BRANDS.map((brand) => `<button type="button" class="fselect-opt" role="option" data-brand="${esc(brand.id)}"><span class="dot" style="background:${brand.color}"></span>${esc(brand.id)}</button>`))
     .join("");
-  const typeOpts = [`<button type="button" class="fselect-opt" role="option" data-type="Semua">Semua jenis</button>`]
+  const typeOpts = [`<button type="button" class="fselect-opt" role="option" data-type="Semua">${t("filter.allTypes")}</button>`]
     .concat(TYPES.map((type) => `<button type="button" class="fselect-opt" role="option" data-type="${esc(type.id)}">${esc(type.label)}</button>`))
     .join("");
   const statusOpts = [
-    ["Semua", "Semua status"],
-    ["Belum", "Belum"],
-    ["Siap", "Siap"],
+    ["Semua", t("filter.allStatus")],
+    ["Belum", t("status.Belum")],
+    ["Siap", t("status.Siap")],
   ].map(([value, label]) => `<button type="button" class="fselect-opt" role="option" data-status="${esc(value)}">${esc(label)}</button>`).join("");
-  document.getElementById("brand-filters").innerHTML = filterSelectHtml("brand-filters-btn", "brand-filters-menu", "Brand", brandOpts);
-  document.getElementById("type-filters").innerHTML = filterSelectHtml("type-filters-btn", "type-filters-menu", "Jenis", typeOpts);
-  document.getElementById("status-filters").innerHTML = filterSelectHtml("status-filters-btn", "status-filters-menu", "Status", statusOpts);
+  document.getElementById("brand-filters").innerHTML = filterSelectHtml("brand-filters-btn", "brand-filters-menu", t("filter.brand"), brandOpts);
+  document.getElementById("type-filters").innerHTML = filterSelectHtml("type-filters-btn", "type-filters-menu", t("filter.type"), typeOpts);
+  document.getElementById("status-filters").innerHTML = filterSelectHtml("status-filters-btn", "status-filters-menu", t("filter.status"), statusOpts);
 }
 
 function markFilterOptions(key, current) {
@@ -1050,22 +1101,22 @@ function syncFilterSelects() {
   const typeOn = state.filters.type !== "Semua";
   const statusOn = state.filters.status !== "Semua";
   paintFilterSelect("brand-filters", {
-    label: brandOn ? state.filters.brand : "Brand",
+    label: brandOn ? state.filters.brand : t("filter.brand"),
     active: brandOn,
     dot: brandOn ? brandColor(state.filters.brand) : "",
-    aria: brandOn ? `Jenama, ${state.filters.brand}` : "Jenama",
+    aria: brandOn ? `${t("filter.brandAria")}, ${state.filters.brand}` : t("filter.brandAria"),
   });
   paintFilterSelect("type-filters", {
-    label: typeOn ? typeLabel(state.filters.type) : "Jenis",
+    label: typeOn ? typeLabel(state.filters.type) : t("filter.type"),
     active: typeOn,
     dot: "",
-    aria: typeOn ? `Jenis, ${typeLabel(state.filters.type)}` : "Jenis",
+    aria: typeOn ? `${t("filter.type")}, ${typeLabel(state.filters.type)}` : t("filter.type"),
   });
   paintFilterSelect("status-filters", {
-    label: statusOn ? state.filters.status : "Status",
+    label: statusOn ? t(`status.${state.filters.status}`) : t("filter.status"),
     active: statusOn,
     dot: "",
-    aria: statusOn ? `Status, ${state.filters.status}` : "Status",
+    aria: statusOn ? `${t("filter.status")}, ${t(`status.${state.filters.status}`)}` : t("filter.status"),
   });
 }
 
@@ -1085,6 +1136,22 @@ function openFilterMenu(el) {
   const menu = el.querySelector(".fselect-menu");
   if (btn) btn.setAttribute("aria-expanded", "true");
   if (menu) menu.hidden = false;
+}
+
+function relang() {
+  applyI18n(document);
+  buildFilters();
+  updateChrome();
+  renderView({ force: true });
+  renderDayPanel();
+  if (!document.getElementById("sheet").hidden) renderSheet();
+  renderBadges();
+}
+
+function openSettingsPage(page) {
+  state.setPage = page;
+  renderView({ force: true });
+  document.getElementById("view").scrollTop = 0;
 }
 
 function onClick(event) {
@@ -1126,7 +1193,7 @@ function onClick(event) {
     }
     if (!state.confirmDelete) {
       state.confirmDelete = true;
-      button.textContent = "Pasti padam?";
+      button.textContent = t("ed.confirmDelete");
       return;
     }
     if (state.editing?.id) persistDelete(state.editing.id);
@@ -1141,7 +1208,7 @@ function onClick(event) {
       const ids = seriesTargets(state.items, state.editing, scope).map((row) => row.id);
       closeModal();
       persistMany([], ids);
-      toast(ids.length > 1 ? `Dipadam (${ids.length} item)` : "Dipadam");
+      toast(ids.length > 1 ? t("toast.deletedN", { n: ids.length }) : t("toast.deleted"));
     }
     return;
   }
@@ -1199,8 +1266,24 @@ function onClick(event) {
     selectDay(dateEl.dataset.date);
     return;
   }
+  const setPage = event.target.closest("[data-set-page]");
+  if (setPage) {
+    openSettingsPage(setPage.dataset.setPage);
+    return;
+  }
+  if (event.target.closest("[data-set-back]")) {
+    openSettingsPage("");
+    return;
+  }
+  const langBtn = event.target.closest("[data-lang]");
+  if (langBtn) {
+    setLang(langBtn.dataset.lang);
+    relang();
+    return;
+  }
   const nav = event.target.closest("[data-nav]");
   if (nav) {
+    if (nav.dataset.nav === "tetapan" && state.view === "tetapan" && state.setPage) openSettingsPage("");
     go(nav.dataset.nav);
     return;
   }
@@ -1242,20 +1325,20 @@ function onClick(event) {
     const button = event.target.closest("#set-show-key");
     const show = input.type === "password";
     input.type = show ? "text" : "password";
-    button.textContent = show ? "Sembunyi" : "Tunjuk";
+    button.textContent = show ? t("set.hide") : t("set.show");
     return;
   }
   if (event.target.closest("#set-clear")) {
     const connected = configured();
     const message = connected
-      ? "Kosongkan data pada peranti ini? Hanya cache tempatan dikosongkan. Baris dalam Google Sheet tidak dipadam."
-      : "Kosongkan semua data pada peranti ini? Item dan nota di telefon atau laptop ini akan dipadam.";
+      ? t("set.clearConnected")
+      : t("set.clearDemo");
     if (!window.confirm(message)) return;
     clearLocalData();
     clearNotesCache().then(() => refreshViews());
     state.items = [];
     refreshViews();
-    toast(connected ? "Cache tempatan dikosongkan" : "Data dikosongkan");
+    toast(connected ? t("set.clearedCache") : t("set.cleared"));
     if (connected) sync();
   }
 }
@@ -1269,6 +1352,11 @@ function bind() {
     submitForm();
   });
   document.body.addEventListener("change", (event) => {
+    if (event.target.id === "set-notif") {
+      state.notifOn = event.target.checked;
+      saveNotifEnabled(state.notifOn);
+      renderBadges();
+    }
     if (event.target.id === "f-repeat") {
       const wrap = document.getElementById("f-until-wrap");
       if (wrap) wrap.hidden = !event.target.value;
@@ -1356,6 +1444,8 @@ function consumePendingItem(done) {
 
 function boot() {
   state.settings = loadSettings();
+  state.notifOn = loadNotifEnabled();
+  applyI18n(document);
   state.items = purgeSampleData();
   state.pendingItemId = itemQueryId();
   refreshToday();

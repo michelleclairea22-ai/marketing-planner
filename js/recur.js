@@ -1,12 +1,14 @@
 // Item berulang ("Ulang"). Setiap kejadian disimpan sebagai item biasa
 // yang berkongsi seriesId; repeat = "weekly|2026-12-31".
 
+import { t } from "./i18n.js";
+
 export const REPEAT_OPTIONS = [
-  { id: "", label: "Tidak" },
-  { id: "daily", label: "Setiap hari" },
-  { id: "weekly", label: "Setiap minggu" },
-  { id: "biweekly", label: "Setiap 2 minggu" },
-  { id: "monthly", label: "Setiap bulan" },
+  { id: "", get label() { return t("repeat.none"); } },
+  { id: "daily", get label() { return t("repeat.daily"); } },
+  { id: "weekly", get label() { return t("repeat.weekly"); } },
+  { id: "biweekly", get label() { return t("repeat.biweekly"); } },
+  { id: "monthly", get label() { return t("repeat.monthly"); } },
 ];
 
 export const MAX_OCCURRENCES = 100;
@@ -69,9 +71,9 @@ export function occurrenceDates(start, freq, until, cap = MAX_OCCURRENCES) {
 }
 
 export function repeatErrorText(error, cap = MAX_OCCURRENCES) {
-  if (error === "until_required") return "Pilih tarikh Hingga untuk item berulang.";
-  if (error === "until_before") return "Tarikh Hingga mesti selepas tarikh mula.";
-  if (error === "too_many") return `Terlalu banyak ulangan (had ${cap}). Pilih tarikh Hingga lebih awal.`;
+  if (error === "until_required") return t("repeat.untilRequired");
+  if (error === "until_before") return t("repeat.untilBefore");
+  if (error === "too_many") return t("repeat.tooMany", { cap });
   return "";
 }
 
