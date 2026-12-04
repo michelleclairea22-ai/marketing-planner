@@ -273,6 +273,22 @@ function renderWeek() {
   return `<div class="week" data-testid="week-grid">${cols}</div>`;
 }
 
+function shownListItems() {
+  const month = state.cursor.slice(0, 7);
+  const monthStart = `${month}-01`;
+  return visibleItems().filter((item) =>
+    item.date.slice(0, 7) === month || (item.status === "Belum" && item.date < state.today && item.date < monthStart));
+}
+
+async function markAllShownDone() {
+  const todo = shownListItems().filter((item) => item.status !== "Siap");
+  if (!todo.length) { toast("Semua item dalam senarai sudah Siap."); return; }
+  if (!window.confirm(`Tanda ${todo.length} item dalam senarai ni sebagai Siap?`)) return;
+  const stamp = nowIsoKL();
+  await persistMany(todo.map((item) => ({ ...item, status: "Siap", updatedAt: stamp })));
+  toast(`${todo.length} item ditanda Siap.`);
+}
+
 function renderList() {
   const month = state.cursor.slice(0, 7);
   const items = visibleItems();
@@ -444,7 +460,7 @@ function selectDay(iso) {
     paintSelection();
   }
   renderDayPanel();
-  if (!isDesktop() && state.view === "bulan") openSheet();
+  if (state.view === "bulan") openSheet();
 }
 
 function refreshViews() {
@@ -1263,6 +1279,7 @@ function bind() {
       if (dot) dot.style.background = brandColor(event.target.value);
     }
   });
+  document.getElementById("btn-mark-all").addEventListener("click", () => { markAllShownDone(); });
   const searchEl = document.getElementById("search");
   const searchClear = document.getElementById("search-clear");
   searchEl.addEventListener("input", () => { searchClear.hidden = !searchEl.value; });

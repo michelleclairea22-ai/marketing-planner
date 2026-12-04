@@ -209,9 +209,9 @@ img { max-width: 100%; }
   background: var(--panel);
   border: 1px solid var(--line);
   border-radius: 999px;
-  padding: 8px 14px;
-  flex: 1 1 220px;
-  min-width: 180px;
+  padding: 6px 12px;
+  flex: 0 1 300px;
+  min-width: 160px;
   color: var(--muted);
 }
 .search input {
@@ -229,12 +229,12 @@ img { max-width: 100%; }
 .search-clear:hover { color: white; }
 .filter-selects {
   display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
+  grid-template-columns: repeat(4, minmax(0, 1fr));
   gap: 8px;
   flex: 1 1 100%;
   width: 100%;
   min-width: 0;
-  max-width: min(100%, 480px);
+  max-width: min(100%, 640px);
 }
 .fselect { position: relative; min-width: 0; }
 .fselect-btn {
@@ -253,6 +253,8 @@ img { max-width: 100%; }
   font-weight: 600;
   line-height: 1.1;
 }
+.mark-all-btn { justify-content: center; cursor: pointer; }
+.mark-all-btn:hover { border-color: var(--pink); }
 .fselect.is-filtered .fselect-btn { border-color: var(--pink); }
 .fselect-value {
   display: flex;
@@ -289,7 +291,7 @@ img { max-width: 100%; }
   flex-direction: column;
   gap: 2px;
 }
-.filter-selects .fselect:last-child .fselect-menu {
+.filter-selects .fselect:nth-child(3) .fselect-menu {
   left: auto;
   right: 0;
 }
@@ -567,7 +569,8 @@ img { max-width: 100%; }
   border-color: transparent;
 }
 
-.day-panel {
+.day-panel { display: none !important; }
+.day-panel-old {
   width: var(--side);
   flex: 0 0 var(--side);
   height: 100dvh;
@@ -844,7 +847,7 @@ body.is-drawing { overflow: hidden; overscroll-behavior: none; }
   .status-btn { grid-column: 2; justify-self: start; }
 }
 @media (max-width: 1099px) {
-  .nav, .day-panel { display: none; }
+  .nav { display: none; }
   .tabbar { display: flex; }
   .main { padding-bottom: calc(62px + env(safe-area-inset-bottom)); }
   .week { grid-template-columns: 1fr; min-height: 0; }
@@ -854,7 +857,7 @@ body.is-drawing { overflow: hidden; overscroll-behavior: none; }
 @media (min-width: 1100px) {
   .mobile-wordmark, .only-mobile { display: none; }
   .tabbar { display: none; }
-  body[data-view="tetapan"] .day-panel { display: none; }
+  .sheet-card { left: 50%; right: auto; bottom: 50%; transform: translate(-50%, 50%); width: min(480px, 92vw); border-radius: 16px; }
   body[data-view="tetapan"] .controls { display: none; }
   .toast { bottom: 24px; }
 }
